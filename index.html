@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fútbol Retro - Penales</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: #000;
+            font-family: 'Courier New', monospace;
+            color: #0f0;
+        }
+
+        #gameCanvas {
+            border: 4px solid #0f0;
+            background: #001100;
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+        }
+
+        #info {
+            margin-top: 20px;
+            text-align: center;
+            font-size: 18px;
+            width: 800px;
+        }
+
+        .title {
+            font-size: 32px;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px #005500;
+        }
+
+        .score {
+            font-size: 24px;
+            margin: 10px 0;
+            display: flex;
+            justify-content: space-around;
+        }
+
+        .instructions {
+            font-size: 14px;
+            line-height: 1.6;
+            margin-top: 10px;
+            color: #0c0;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        button {
+            background: #003300;
+            color: #0f0;
+            border: 2px solid #0f0;
+            padding: 10px 20px;
+            font-family: 'Courier New', monospace;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        button:hover {
+            background: #0f0;
+            color: #000;
+        }
+
+        button.active {
+            background: #0f0;
+            color: #000;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+
+        .stat-item {
+            padding: 5px 10px;
+            border: 1px solid #0f0;
+        }
+
+        #timer {
+            font-size: 28px;
+            color: #ff0;
+            font-weight: bold;
+        }
+
+        .blink {
+            animation: blink 0.5s infinite;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+
+        .player-names {
+            margin: 10px 0;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .name-input-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .name-input-group label {
+            font-size: 12px;
+            color: #0c0;
+        }
+
+        .name-input-group input {
+            background: #001100;
+            border: 2px solid #0f0;
+            color: #0f0;
+            padding: 5px 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            text-align: center;
+            width: 150px;
+        }
+
+        .name-input-group input:focus {
+            outline: none;
+            border-color: #0ff;
+            box-shadow: 0 0 10px #0f0;
+        }
+
+        .player-display {
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .player-display.shooter {
+            color: #0f0;
+        }
+
+        .player-display.keeper {
+            color: #f00;
+        }
+
+        /* Start screen styles */
+        #startScreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: #000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            cursor: pointer;
+        }
+
+        #startScreen.hidden {
+            display: none;
+        }
+
+        #startScreen img {
+            max-width: 90%;
+            max-height: 80vh;
+            border-radius: 10px;
+            box-shadow: 0 0 50px rgba(0, 255, 0, 0.5);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        #startScreen .start-text {
+            margin-top: 30px;
+            font-size: 24px;
+            color: #0f0;
+            animation: blink 1s infinite;
+            text-shadow: 0 0 10px #0f0;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Start Screen -->
+    <div id="startScreen">
+        <img src="fondo entrada.jpg" alt="Press to Play">
+        <div class="start-text">CLICK PARA JUGAR</div>
+    </div>
+
+    <div class="title">⚽ FÚTBOL RETRO ⚽</div>
+
+    <div class="player-names">
+        <div class="name-input-group">
+            <label>TIRADOR:</label>
+            <input type="text" id="player1Name" maxlength="15" placeholder="Jugador 1">
+        </div>
+        <div class="name-input-group">
+            <label>ARQUERO:</label>
+            <input type="text" id="player2Name" maxlength="15" placeholder="Arquero IA">
+        </div>
+    </div>
+
+    <canvas id="gameCanvas" width="800" height="600"></canvas>
+    <div id="info">
+        <div class="score">
+            <span class="player-display shooter"><span id="player1DisplayName">JUGADOR 1</span>: <span id="goals">0</span></span>
+            <span id="timer"></span>
+            <span class="player-display keeper"><span id="player2DisplayName">ARQUERO</span>: <span id="saves">0</span></span>
+        </div>
+        <div class="stats">
+            <div class="stat-item">NIVEL: <span id="level">1</span></div>
+            <div class="stat-item">MODO: <span id="mode">CLÁSICO</span></div>
+            <div class="stat-item">RÉCORD: <span id="record">0</span></div>
+            <div class="stat-item">SKIN: <span id="skin">CLÁSICO</span></div>
+        </div>
+        <div class="instructions">
+            <div id="player1-controls">
+                <strong>JUGADOR 1:</strong> ← → : Dirección | ESPACIO: Potencia/Tirar
+            </div>
+            <div id="player2-controls" style="display:none;">
+                <strong>JUGADOR 2:</strong> A D : Mover arquero
+            </div>
+            <div style="margin-top: 5px;">
+                M: Cambiar modo | S: Cambiar skin | 1-3: Nivel | R: Reiniciar
+            </div>
+        </div>
+        <div class="controls">
+            <button id="btnClassic">CLÁSICO</button>
+            <button id="btnTimeAttack">CONTRA RELOJ</button>
+            <button id="btn2Players">2 JUGADORES</button>
+            <button id="btnSkin">CAMBIAR SKIN</button>
+            <button id="btnSound">SONIDO: ON</button>
+        </div>
+    </div>
+
+    <script>
+        // Start screen handler
+        document.getElementById('startScreen').addEventListener('click', function() {
+            this.classList.add('hidden');
+            // Resume audio context after user interaction
+            if (typeof audioCtx !== 'undefined' && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        });
+    </script>
+    <script src="game.js"></script>
+</body>
+</html>
