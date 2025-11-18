@@ -1061,6 +1061,103 @@ document.getElementById('player2Name').addEventListener('keydown', (e) => {
     e.stopPropagation();
 });
 
+// Touch control handlers
+const btnLeft = document.getElementById('btnLeft');
+const btnRight = document.getElementById('btnRight');
+const btnShoot = document.getElementById('btnShoot');
+
+// Left button
+btnLeft.addEventListener('touchstart', (e) => {
+    e.preventDefault();
+    keys['ArrowLeft'] = true;
+    btnLeft.classList.add('pressed');
+});
+
+btnLeft.addEventListener('touchend', (e) => {
+    e.preventDefault();
+    keys['ArrowLeft'] = false;
+    btnLeft.classList.remove('pressed');
+});
+
+// Also support mouse clicks as fallback
+btnLeft.addEventListener('mousedown', (e) => {
+    keys['ArrowLeft'] = true;
+    btnLeft.classList.add('pressed');
+});
+
+btnLeft.addEventListener('mouseup', (e) => {
+    keys['ArrowLeft'] = false;
+    btnLeft.classList.remove('pressed');
+});
+
+btnLeft.addEventListener('mouseleave', (e) => {
+    keys['ArrowLeft'] = false;
+    btnLeft.classList.remove('pressed');
+});
+
+// Right button
+btnRight.addEventListener('touchstart', (e) => {
+    e.preventDefault();
+    keys['ArrowRight'] = true;
+    btnRight.classList.add('pressed');
+});
+
+btnRight.addEventListener('touchend', (e) => {
+    e.preventDefault();
+    keys['ArrowRight'] = false;
+    btnRight.classList.remove('pressed');
+});
+
+// Also support mouse clicks as fallback
+btnRight.addEventListener('mousedown', (e) => {
+    keys['ArrowRight'] = true;
+    btnRight.classList.add('pressed');
+});
+
+btnRight.addEventListener('mouseup', (e) => {
+    keys['ArrowRight'] = false;
+    btnRight.classList.remove('pressed');
+});
+
+btnRight.addEventListener('mouseleave', (e) => {
+    keys['ArrowRight'] = false;
+    btnRight.classList.remove('pressed');
+});
+
+// Shoot button
+btnShoot.addEventListener('touchstart', (e) => {
+    e.preventDefault();
+    if (game.state === 'AIMING') {
+        game.state = 'POWER';
+        playSound('tick');
+        btnShoot.classList.add('pressed');
+    }
+});
+
+btnShoot.addEventListener('touchend', (e) => {
+    e.preventDefault();
+    if (game.state === 'POWER') {
+        shoot();
+        btnShoot.classList.remove('pressed');
+    }
+});
+
+// Also support mouse clicks as fallback
+btnShoot.addEventListener('mousedown', (e) => {
+    if (game.state === 'AIMING') {
+        game.state = 'POWER';
+        playSound('tick');
+        btnShoot.classList.add('pressed');
+    }
+});
+
+btnShoot.addEventListener('mouseup', (e) => {
+    if (game.state === 'POWER') {
+        shoot();
+        btnShoot.classList.remove('pressed');
+    }
+});
+
 // Initialize
 document.getElementById('btnClassic').classList.add('active');
 updateRecordDisplay();
